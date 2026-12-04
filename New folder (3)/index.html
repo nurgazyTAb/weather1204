@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather World — погода в городах</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Weather World">
+        <span class="brand-icon">☀</span><span>Weather<span class="brand-light">World</span></span>
+      </a>
+      <div class="top-actions">
+        <button class="button button-ghost" id="locationBtn">◎ Моё местоположение</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">ПОГОДА ВО ВСЁМ МИРЕ</p>
+          <h1>Узнай, какая погода<br><span>в любом городе.</span></h1>
+          <p class="hero-copy">Прогноз, карта и полезные рекомендации в одном месте.</p>
+        </div>
+        <div class="search-wrap">
+          <form id="searchForm" class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="cityInput" type="search" placeholder="Введите город, например Бишкек" autocomplete="off" required>
+            <button class="button button-primary" type="submit">Найти</button>
+          </form>
+          <p class="search-hint" id="statusText">Попробуй найти Бишкек, Лондон или Токио</p>
+        </div>
+      </section>
+
+      <section class="weather-layout">
+        <article class="panel current-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ТЕКУЩАЯ ПОГОДА</p>
+              <h2 id="cityName">Бишкек, Кыргызстан</h2>
+              <p class="muted" id="localTime">Загружаем время…</p>
+            </div>
+            <button class="icon-button" id="favoriteBtn" title="Добавить в избранное" aria-label="Добавить в избранное">♡</button>
+          </div>
+
+          <div class="city-photo" id="cityPhoto">
+            <div class="photo-shade"></div>
+            <div class="photo-caption">
+              <span id="photoCityName">Бишкек</span>
+              <span id="photoCountry">Кыргызстан</span>
+            </div>
+          </div>
+
+          <div class="current-main">
+            <div>
+              <div class="temperature"><span id="temperature">—</span><sup>°C</sup></div>
+              <p class="weather-description" id="weatherDescription">Загружаем погоду…</p>
+            </div>
+            <div class="weather-symbol" id="weatherIcon">☀</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat"><span>💧 Влажность</span><strong id="humidity">—</strong></div>
+            <div class="stat"><span>💨 Ветер</span><strong id="wind">—</strong></div>
+            <div class="stat"><span>🌡 Ощущается</span><strong id="feelsLike">—</strong></div>
+            <div class="stat"><span>🌧 Осадки</span><strong id="precipitation">—</strong></div>
+          </div>
+        </article>
+
+        <aside class="panel recommendation-panel">
+          <p class="eyebrow">СОВЕТ НА СЕГОДНЯ</p>
+          <h2>Что надеть?</h2>
+          <div class="outfit-icon" id="outfitIcon">🧥</div>
+          <h3 id="outfitTitle">Подбираем одежду…</h3>
+          <p class="muted" id="outfitText">Совет появится после загрузки прогноза.</p>
+          <div class="tip-note">Совет учитывает температуру, ветер и осадки.</div>
+        </aside>
+      </section>
+
+      <section class="panel section-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">ГЕОГРАФИЯ</p><h2>Карта города</h2></div>
+          <span class="section-note" id="coordinates">Координаты появятся здесь</span>
+        </div>
+        <div id="map" role="application" aria-label="Карта выбранного города"></div>
+      </section>
+
+      <section class="panel section-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">НА БЛИЖАЙШИЕ ДНИ</p><h2>Прогноз на 5 дней</h2></div>
+        </div>
+        <div class="forecast-grid" id="forecastGrid">
+          <p class="muted">Загружаем прогноз…</p>
+        </div>
+      </section>
+
+      <section class="panel section-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</p><h2>Избранные города</h2></div>
+          <span class="section-note">Сохраняются в этом браузере</span>
+        </div>
+        <div class="favorites-grid" id="favoritesGrid">
+          <p class="muted">Пока нет избранных городов. Нажми ♡ рядом с названием города.</p>
+        </div>
+      </section>
+
+      <section class="panel section-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">СРАВНЕНИЕ</p><h2>Сравни города</h2></div>
+          <span class="section-note">Добавь города из избранного</span>
+        </div>
+        <div class="compare-controls">
+          <select id="compareSelect" aria-label="Выбрать город для сравнения">
+            <option value="">Выбери избранный город</option>
+          </select>
+          <button class="button button-primary" id="addCompareBtn" type="button">Добавить</button>
+        </div>
+        <div class="compare-grid" id="compareGrid">
+          <p class="muted">Добавь два или больше города, чтобы сравнить погоду.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>Weather World · Данные о погоде: Open-Meteo · Карта: OpenStreetMap</footer>
+  </div>
+</body>
+</html>
